@@ -74,6 +74,11 @@ SisoSystem{T<:Real} ------> SisoTf{T<:AbstractFloat} -->  DCSisoTf{T} --> DSisoR
                         \-> SisoSs{T} --> DSs{T<:Real}
                                       \-> CSs{T<:Real}
 
+MimoSystem{S<:SisoSystem} -->   CMimo{T<:CSiso}
+                          \->   CMimoSs{T<:Real}
+                           \->  DMimo{T<:DSiso}
+                            \-> DMimoSs{T<:Real}
+
 ```
 with the additional definitions
 ```
@@ -90,16 +95,20 @@ This would mean that all MIMO systems are a collection of SISO systems that can 
 #### Cons
 * The user has to keep track on if they are working with SISO or MIMO systems because of the different sized output.
   *  Actually not. If you are thinking of simulation environments or some other things, `numoutputs` and `numinputs` interface is provided just for this purpose. if you want to add a siso to a mimo or do some interconnection, the `promote_type` can promote the siso to a mimo. Then, the interconnection will be transparent to the user.
+    * This does not address the issue that I was referring to. It was regarding the output of for example `dcgain` being either a scalal or matrix for the different types, instead of being consistent. A direct reference to the possible "Pro" of simpler output above.
 * This might lead to more code when implementing, which could deter contributions, but this is debatable.
   *  Contribution is not about the amount of code, I believe. It is about how you represent the work and showcase your program with concrete examples/needs. Some goodreads about it are here: [1][a1], [2][a2], [3][a3]. Well, you might buy these arguments, or not, I do not know. But if you check the references and such therein, you will see that good documentation and some guidelines are the ones to attract contributors. Remember, we are ourselves contributors to the `julia` society, and we have not read the codebase, but the manuals.
 * A SISO system can be seen as a special case of a MIMO so its need to exist as a separate type is debatable. This would result in two different possible representations of the same theoretical construct.
-  * for a siso system, there is no *direction* information for the zeros, for example, whereas for mimo systems there is direction information. apparently there is a difference between a siso and a mimo.
+  * For a siso system, there is no *direction* information for the zeros, for example, whereas for mimo systems there is direction information. Apparently there is a difference between a siso and a mimo.
+    * Most, if not all properties of a MIMO has SISO as a special case. By providing the function `zeros` (for input/output zeros) and `tzeros` (for multivariate zeros) both the input/output zeros and the multivariate zeros can be extracted transparently.
 * A SISO and a MIMO system would need to be created using different methods.
-  * we have `ss`, `zpk` and `tf` implementations for creating siso and mimo systems. the output depends on what you give to these functions.
+  * We have `ss`, `zpk` and `tf` implementations for creating siso and mimo systems. The output depends on what you give to these functions.
 * Properties such as sampling time would be kept in each SISO system and would be required to be consistent.
-  * as a remark from our talk, even if you keep one Ts information in a mimo construct, the user is still able to assign a different sampled system in an element of the matrix provided at the time of construction.
+  * As a remark from our talk {Mattias and Arda}, even if you keep one Ts information in a mimo construct, the user is still able to assign a different sampled system in an element of the matrix provided at the time of construction.
+    * There would be no sample-time information in the `SisoFunction` from Proposal 1, they are just functions representing a frequency response.
 * A SisoSs is proposed to have the B and C "matrices" as vectors which would inhibit using the same code for the two types, or require promotion from SISO to MIMO and then stripping dimensions from the output.
-  * actually, right now B and C "matrices" are not "matrices" anymore, as I have explained in our discussion. now they all inherit from abstractarrays of dimension `0 <= n < 3`, which, together with the sanity check in the constructor, allows for any meaningful `sparse`, `dense` and `subarray` constructs available to `julia`. please bear with us a bit more to see the latest construct.
+  * Actually, right now B and C "matrices" are not "matrices" anymore, as I have explained in our discussion. Now they all inherit from abstractarrays of dimension `0 <= n < 3`, which, together with the sanity check in the constructor, allows for any meaningful `sparse`, `dense` and `subarray` constructs available to `julia`. please bear with us a bit more to see the latest construct.
+    * Yes, thus the quotes for "matrices". There is nothing inhibiting having sparse arrays in Proposal 1, using a similar construction if desired. However this proposal seems to inhibit working with A,B and C as matrices of dimension 2 (for example C*A*B) for the (possible?) computational and memory reduction of allowing them to be of dimension 1. This is to some part a different discussion that might not be relevant to the rest of the proposal.
 
 #### Other properties
 * This enables the user to create MIMO systems that consist of both SISOTf and SISOSs. Whether this is a Pro or Con is debatable.
