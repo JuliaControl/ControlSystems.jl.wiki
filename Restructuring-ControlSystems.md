@@ -89,15 +89,21 @@ This would mean that all MIMO systems are a collection of SISO systems that can 
 
 #### Cons
 * The user has to keep track on if they are working with SISO or MIMO systems because of the different sized output.
+  *  Actually not. If you are thinking of simulation environments or some other things, `numoutputs` and `numinputs` interface is provided just for this purpose. if you want to add a siso to a mimo or do some interconnection, the `promote_type` can promote the siso to a mimo. Then, the interconnection will be transparent to the user.
 * This might lead to more code when implementing, which could deter contributions, but this is debatable.
+  *  Contribution is not about the amount of code, I believe. It is about how you represent the work and showcase your program with concrete examples/needs. Some goodreads about it are here: [1][a1], [2][a2], [3][a3]. Well, you might buy these arguments, or not, I do not know. But if you check the references and such therein, you will see that good documentation and some guidelines are the ones to attract contributors. Remember, we are ourselves contributors to the `julia` society, and we have not read the codebase, but the manuals.
 * A SISO system can be seen as a special case of a MIMO so its need to exist as a separate type is debatable. This would result in two different possible representations of the same theoretical construct.
+  * for a siso system, there is no *direction* information for the zeros, for example, whereas for mimo systems there is direction information. apparently there is a difference between a siso and a mimo.
 * A SISO and a MIMO system would need to be created using different methods.
+  * we have `ss`, `zpk` and `tf` implementations for creating siso and mimo systems. the output depends on what you give to these functions.
 * Properties such as sampling time would be kept in each SISO system and would be required to be consistent.
+  * as a remark from our talk, even if you keep one Ts information in a mimo construct, the user is still able to assign a different sampled system in an element of the matrix provided at the time of construction.
 * A SisoSs is proposed to have the B and C "matrices" as vectors which would inhibit using the same code for the two types, or require promotion from SISO to MIMO and then stripping dimensions from the output.
+  * actually, right now B and C "matrices" are not "matrices" anymore, as I have explained in our discussion. now they all inherit from abstractarrays of dimension `0 <= n < 3`, which, together with the sanity check in the constructor, allows for any meaningful `sparse`, `dense` and `subarray` constructs available to `julia`. please bear with us a bit more to see the latest construct.
 
 #### Other properties
 * This enables the user to create MIMO systems that consist of both SISOTf and SISOSs. Whether this is a Pro or Con is debatable.
-* Multiplication (`sys1*sys2`) of a MIMO and a SISO could be interpreted as a broadcast implicitly without having to check the dimensions of the systems. If everything is MIMO this has to be done either using `sys1.*sys2` (which requires the dimensions to be checked so that one of them is SISO) or `sys1*sys2` (requiring the multiplication to consider the dimensions and doing implicit broadcast).  
+* Multiplication (`sys1*sys2`) of a MIMO and a SISO could be interpreted as a broadcast implicitly without having to check the dimensions of the systems. If everything is MIMO this has to be done either using `sys1.*sys2` (which requires the dimensions to be checked so that one of them is SISO) or `sys1*sys2` (requiring the multiplication to consider the dimensions and doing implicit broadcast).
 
 ### Proposal 2.1 - Remove array syntax for creating MIMO systems
 This point is included in the proposal on the link for Proposal 2 but is kept in a separate point since it seems it is not necessary in the proposal above and there are different ways to implement this. To allow for easier creation of collections of transfer functions, the proposal is to use the syntax
@@ -128,3 +134,7 @@ would create an Array for SISO systems `sys` and a MIMO system for MIMO `sys`.
 Similar for the alternative above.
 * The additional downside of having multiple constructors, possibly confusing the user.
 * Has the benefit of allowing the syntax that the user is used to, when not explicitly working with MIMO systems.
+
+[a1]: http://www.writethedocs.org/guide/writing/beginners-guide-to-docs/
+[a2]: http://tom.preston-werner.com/2010/08/23/readme-driven-development.html
+[a3]: http://opencomparison.readthedocs.io/en/latest/contributing.html
