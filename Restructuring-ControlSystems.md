@@ -29,7 +29,7 @@ Force all concrete types to be immutable.
 * If the user knows what (s)he is doing, we would inhibit the user to modify the values without copying the types.
 
 ## Restructuring of types
-The current set of types are not easily expendable since the type tree consist of mostly concrete types, we therefore propose to add several Abstract types to the tree. The current structure is as follows
+The current set of types are not easily expendable since the type tree consist of mostly concrete types, we therefore propose to add several Abstract types to the tree. The current structure is as follows, where the `SisoTf` tree is only an internal representation of an SISO frequency response, that is not available to the user:
 ```
 Any --> LTISystem --> TransferFunction{S<:SisoTf}
                   \-> StateSpace
@@ -40,28 +40,31 @@ Any --> SisoTf --> SisoZpk
 ```
 
 ### Proposal 1 - Adding more types and splitting Continuous and Discrete systems into different types
-To allow for new types such as transfer functions with noise models, nonlinear systems, LTV (Linear Time Varying), and to reflect the inherent difference between Discrete and Continuous systems we propose to add the following types
+To allow for new types such as transfer functions with noise models, nonlinear systems, LTV (Linear Time Varying), and to reflect the inherent difference between Discrete and Continuous systems we propose to add the following types. The `SisoFunction` tree is an internal representation of a SISO frequency response, that is never handled directly by the user:
 ```
-Any --> System --> LinearSystem -->  LTISystem --> TransferFunction{S<:SisoFunction}
-                                \-> StateSpace --> DSs{T<:Real}
-                                               \-> CSs{T<:Real}
+Any --> System -->  LTISystem --> TransferFunction{S<:SisoFunction} --> DTf{S}
+                              \                                     \-> CTf{S}
+                               \-> StateSpace --> DSs{T<:Real}
+                                              \-> CSs{T<:Real}
 
-Any --> SisoFunction{T<:Real} --> SisoTf{T<:AbstractFloat} -->  DSisoTf{T} --> DSisoZpk{T}
-                                                           \               \-> DSisoRational{T}
-                                                            \-> CSisoTf{T} --> CSisoZpk{T}
-                                                                           \-> CSisoRational{T}
+Any --> SisoFunction{T<:Real} --> SisoTf{T<:AbstractFloat} -->  SisoRational{T}
+                                                           \->  SisoZpk{T}
 ```
-
+DTf/CTf and Dss/CSs represent Discrete or Continuous, Transfer-function and State-space.
 #### Pros
 * Will have minimal breakage.
 * The user will never have to think about if the system is of a SISO or MIMO type since the output is the same (as compared to Proposal 2).
+*  The internal types only correspond to a function (frequency response) and would therefore not have to contain any data about sample time, allowing this to be represented only once, in the DTf.
 
 #### Cons
 * Some users only work with SISO systems and by assuming that any system is MIMO (with the special case of `1x1`) the output of most functions would be an `Array`. For example `dcgain` for any system is `dcgain(sys)::Array{2,T}` and freqresp is of size `nw*ny*nu` which sometimes result in that the user has to splice the output to get the desired result. This is mitigated to some part by letting the dimensions of the system be the last two indices, which in current versions of julia can be dropped when indexed into, for example
 `freqresp(sys)[:]` and `freqresp(sys)[:,1,1]` has identical behavior for `1x1` systems.
 
+#### Other properties
+Just as in the following proposals, we should consider allowing any Number (or Any) to be stored in the types, to allow for complex Transfer-functions and automatic differentiation.
+
 ### Proposal 2 - Proposal 1 + splitting SISO and MIMO
-This is similar to Proposal 1 but with the additional property that a SISO system is itself a System that the user has access to. This proposal can be found [here](https://github.com/aytekinar/ControlCore.jl) (and was slightly modified on this page). The tree was split on this page to make it fit on one line.
+This is similar to Proposal 1 but with the additional property that a SISO system is itself a System that the user has access to. This proposal can be found [here](https://github.com/aytekinar/ControlCore.jl) (and was slightly modified on this page). The tree was split on this page to make it fit on one line. The main difference here compared to the previous proposal is that the `SisoSystem` tree is is fully available to the user and contains all the information to represent a transfer function, such as sampling time:
 ```
 Any --> System --> LinearSystem --> abstract SisoSystem{T<:Real}
                                 \-> abstract MimoSystem{S<:SisoSystem}
