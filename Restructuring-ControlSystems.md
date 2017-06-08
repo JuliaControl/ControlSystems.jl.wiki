@@ -96,6 +96,7 @@ This would mean that all MIMO systems are a collection of SISO systems that can 
 * It would be possible(?) to create a MIMO system of dimension larger than 2, e.g with an array of signals as input or output at each time point instead of just a vector.
 
 #### Cons
+* **SIMO and MISO would also have to be types to produce the expected result of dropping dimensions corresponding to singular dimensions.**
 * The user has to keep track on if they are working with SISO or MIMO systems because of the different sized output.
   *  Actually not. If you are thinking of simulation environments or some other things, `numoutputs` and `numinputs` interface is provided just for this purpose. if you want to add a siso to a mimo or do some interconnection, the `promote_type` can promote the siso to a mimo. Then, the interconnection will be transparent to the user.
     * This does not address the issue that I was referring to. It was regarding the output of for example `dcgain` being either a scalal or matrix for the different types, instead of being consistent. A direct reference to the possible "Pro" of simpler output above.
