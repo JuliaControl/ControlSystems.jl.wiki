@@ -6,11 +6,11 @@ struct Discrete end
 struct Siso end
 struct Mimo end
 
-abstract type TfRepresentation end
-type PolynomialRatio <: TfRepresentation
+abstract type AbstractRationalFunction end
+type PolynomialRatio <: AbstractRationalFunction
     #    ...
 end
-type Zpk <: TfRepresentation
+type Zpk <: AbstractRationalFunction
     #    ...
 end
 
@@ -26,7 +26,7 @@ RationalLtiSystem{CoD, T, SoM}
    |                \
    |                 -------->--------- 
    V                                   \
-StateSpace{CoD, T, SoM}              RationalTransferFunction{SysType, T, R::TfRepresentation, SoM}
+StateSpace{CoD, T, SoM}              RationalTransferFunction{SysType, T, R::AbstractRationalFunction, SoM}
 
 
 struct DelayLtiSystem{CoD, T, SoM} <: DelayLtiSystem{SysType::RationalLtiSystem{CoD, T, SoM}}
@@ -57,6 +57,10 @@ The name of the type parameters ```CoD``` and ```SoM``` are arguably not super g
 For represent discrete systems with long time-delays it could be beneficial to use the same lower fractional transformation that is typically used for continuous time delay systems. However then we would probably want to have an Int vector rather than a float vector, however we can probably ignore this use case for now.
 
 As discussed by @ma-laforge in the discussion thread it would probably be a good idea if polynomial ratios where defined in the Polynomials package.
+
+Ordering of type arguments, perhaps it makes more sense to have the argument for SISO/MIMO before the argument for the numeric type, since systems for SISO/MIMO will be treated slightly differently, and thus one would be able to just write for example ```StateSpace{Continuous, Siso}```. However right know we see the Siso/Mimo parameter simply as an indicator of whether to drop dimensions, an as such it is quite unimportant and could be put last.
+
+The suggestion is that there are no fields nx, nu, ny, rather the types are immutable, and getter methods are used. I.e., ```getNx(sys) = size(sys.A, 1)```.
 
 ## Dealing with Continuous vs Discrete time
 
@@ -152,3 +156,7 @@ In principle we're thinking that the type definitions for SISO and MIMO could be
 
 ## Sparsity structure for matrices StateSpace systems.
 There are already quite many type parameters to keep track of, so although there is quite a small cost of adding this feature, I would advocate to wait until there is clear demand for it.
+
+
+## Named input and output signals
+While this seems like a nice feature, it does not seemed to actually be used much in practice, the only place where we have seen it being used is in the MathWorks documentation. @mfalt proposes that we drop this feature, and possibly introduce new type ```NamedSystems``` to which wraps an ```LTISystem``` and provides the signal names.
