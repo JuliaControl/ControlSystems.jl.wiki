@@ -4,7 +4,7 @@
 * Better print of delay systems
 * Better error messages, indicating incorrect dimensions etc.
 * Throw `DimensionMismatch`, etc, instead of just error. Possibly new error `SampleTimeMismatch`?
-
+* Deal with `freqresp`, output format, exploit `Hessenberg` structure. Possibly drop `nyquist` (splitting into real and imaginary parts does perhaps not warrant its own function?).
 
 
 
