@@ -8,6 +8,8 @@
 * Use `cis` / `expim` for computing mappings to the unit circle.
 * Perhaps add a type `RationalLtiSystem` (`RLtiSystem`) or at least `isrational`
 * Should checking (approximate) equality of `StateSpace` etc. simply check that all the fields are equal? Or should the H_inf or H_2 norm of their difference be checked? Leaning towards checking the H_inf norm even if it is a bit more expensive. There is still a problem with `DelayLtiSystems`, but this is mostly relevant for tests where `freqresp` can be used.
+* Export `lag` and perhaps also some sort of `second_order_system`?
+* Set number of samples `N` for time-response of discrete-time system
 
 ## Potential new features:
 
