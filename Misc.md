@@ -17,3 +17,9 @@
 * New type `NonlinearSystem`?
 * Print a delay system as a transfer function?
 * Exact computation of H2 norms of delay systems according to https://people.kth.se/~eliasj/doc/delaylyap-2010-07-12.pdf
+
+## Points for discussion
+
+### Input and output formats for freqresp and time responses
+In many respects it would make more sense to have each column in the output correspond to one sample time (this is not the way things are now and it is not like this in MatLab). This is arguably the most logical approach and is consistent with the julia's column-major format and would make it possible to do `C*x`. Standard plotting functions plot columns as separate graphs which is a great downside of this approach.
+The considerations are the same as for the ordering of `freqresp`'s output.
