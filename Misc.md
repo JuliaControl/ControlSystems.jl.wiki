@@ -11,6 +11,9 @@
 * Export `lag` and perhaps also some sort of `second_order_system`?
 * Set number of samples `N` for time-response of discrete-time system
 
+* Should we have dedicated method for `Base.:-(sys1::StateSpace, sys2::StateSpace)`, 5--10% faster for small systems.
+* More of the the methods for `HeteroStateSpace` and `StateSpace` could be the same. 
+
 ## Potential new features:
 
 * `FIR{T} <: RLTISystem{Discrete, T}`
