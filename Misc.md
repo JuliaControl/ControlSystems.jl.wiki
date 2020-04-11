@@ -14,6 +14,8 @@
 * Should we have dedicated method for `Base.:-(sys1::StateSpace, sys2::StateSpace)`, 5--10% faster for small systems.
 * More of the the methods for `HeteroStateSpace` and `StateSpace` could be the same. 
 
+* `HeteroStateSpace` should perhaps rather be called `StructuredStateSpace`, although that is a bit long and `SStateSpace` seems like it would be static statespace.
+
 ## Potential new features:
 
 * `FIR{T} <: RLTISystem{Discrete, T}`
