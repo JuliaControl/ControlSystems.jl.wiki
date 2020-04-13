@@ -16,7 +16,7 @@
 
 * `HeteroStateSpace` should perhaps rather be called `StructuredStateSpace`, although that is a bit long and `SStateSpace` seems like it would be static statespace.
 
-* `impulse` should be cleaned up after introduction of new type system, e.g., should perhaps not be a function input for the discrete case. Perhaps `k` is the best variable to denote discrete time.
+* `impulse` should be cleaned up after introduction of new type system, e.g., should perhaps not be a function input for the discrete case. Perhaps `k` is the best variable to denote discrete time. For example `impulse(HeteroStateSpace(big.(1.0), big.(1), big.(1), 0, 1), 10)` doesn't work.
 
 ## Potential new features:
 
