@@ -1,6 +1,6 @@
 ## Various improvements:
 
-
+* what arguments should be returned, annoying that `c2d` and `impulse` returns extra arguments
 * Better print of delay systems (at least somewhat fixed now)
 * Better error messages, indicating incorrect dimensions etc.
 * Throw `DimensionMismatch`, etc, instead of just error. Possibly new error `SampleTimeMismatch`?
