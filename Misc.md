@@ -34,3 +34,26 @@
 ### Input and output formats for freqresp and time responses
 In many respects it would make more sense to have each column in the output correspond to one sample time (this is not the way things are now and it is not like this in MatLab). This is arguably the most logical approach and is consistent with the julia's column-major format and would make it possible to do `C*x`. Standard plotting functions plot columns as separate graphs which is a great downside of this approach.
 The considerations are the same as for the ordering of `freqresp`'s output.
+
+
+# Misc
+
+* gangoffour -> gangof4, remove N and D in labels. No need for lines at 1 in N and D plots
+* Remove nyquist, rename bode to freqresp_polar
+* Problems with showing tick marks, axes on Bode plots, scaling of frequency axes, make sure that plots work
+* add logspace ?
+* Have reasonable choice of simulation time for time-delayed systems, e.g. stepplot(DemoSystems.fotd(τ=20))
+* Set number of points for plotting
+* Smarter algorithm for how to sample freqresp
+* Legends in every bodeplot pane?
+* "Bode plot from u(1)" for siso systems could be dropped, or there should at least be y(1) somwhere
+* How to scale phases plot
+
+* Creation of PI controllers
+* Simple pole placement for PI(D) controllers
+* Package PIDDesign
+* Fix general feedback function to work with DelaySystem
+# Introduce RationalLtiSystem
+
+# Rename DemoSystems to SystemLib, LtiSystems (in that package)
+# lag, pi, etc boorde vara lättare att komma åt
