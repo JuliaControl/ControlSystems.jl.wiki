@@ -1,17 +1,13 @@
 ## Various improvements:
 
-* export `ssdata`.
 * `ss` should perhaps promote to `Float64`
-* what arguments should be returned, annoying that `c2d` and `impulse` returns extra arguments
 * Better print of delay systems (at least somewhat fixed now)
 * Better error messages, indicating incorrect dimensions etc.
 * Throw `DimensionMismatch`, etc, instead of just error. Possibly new error `SampleTimeMismatch`?
-* Deal with `freqresp`, output format, exploit `Hessenberg` structure. Possibly drop `nyquist` (splitting into real and imaginary parts does perhaps not warrant its own function?).
 * Use `cis` / `expim` for computing mappings to the unit circle.
 * Perhaps add a type `RationalLtiSystem` (`RLtiSystem`) or at least `isrational`
 * Should checking (approximate) equality of `StateSpace` etc. simply check that all the fields are equal? Or should the H_inf or H_2 norm of their difference be checked? Leaning towards checking the H_inf norm even if it is a bit more expensive. There is still a problem with `DelayLtiSystems`, but this is mostly relevant for tests where `freqresp` can be used.
 * Export `lag` and perhaps also some sort of `second_order_system`?
-* Set number of samples `N` for time-response of discrete-time system
 
 * Should we have dedicated method for `Base.:-(sys1::StateSpace, sys2::StateSpace)`, 5--10% faster for small systems.
 * More of the the methods for `HeteroStateSpace` and `StateSpace` could be the same. 
@@ -57,3 +53,11 @@ The considerations are the same as for the ordering of `freqresp`'s output.
 
 # Rename DemoSystems to SystemLib, LtiSystems (in that package)
 # lag, pi, etc boorde vara lättare att komma åt
+
+
+### PRIO 2.5
+* Lite fler högkvalitativa exmpel
+
+* More of the the methods for `HeteroStateSpace` and `StateSpace` could be the same. 
+
+* Tror att `StructuredStateSpace` hade gått hem hos fler än  `HeteroStateSpace`. Det är strukturen man vill åt och som gör det lättare. Hetero låter mer som att det är många olika och att det blir svårare och rörigare. Tror att många reglerteknikar går igång på `Structured`
